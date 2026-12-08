@@ -1,0 +1,39 @@
+@host = http://localhost:8080
+
+### Create branch
+POST {{host}}/branches
+Content-Type: application/json
+
+{ "name": "Dhanmondi", "code": 1 }
+
+### List branches
+GET {{host}}/branches
+
+### Create program
+POST {{host}}/programs
+Content-Type: application/json
+
+{ "name": "Web Development - Spring 2027 Batch",
+  "courses": [ { "name": "Frontend", "fee": 8000 }, { "name": "Backend", "fee": 10000 } ] }
+
+### List programs
+GET {{host}}/programs
+
+### Admit student (use the ids returned above)
+POST {{host}}/students
+Content-Type: application/json
+
+{ "branchId": 1, "programId": 1, "name": "Rahim", "mobile": "01712345678",
+  "courseIds": [1, 2], "discountPercent": 15 }
+
+### Change a course fee (the student must not change)
+PATCH {{host}}/courses/1
+Content-Type: application/json
+
+{ "fee": 9000 }
+
+### List students
+GET {{host}}/students?search=rah
+
+### Student details
+GET {{host}}/students/1
