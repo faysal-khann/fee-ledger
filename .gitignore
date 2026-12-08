@@ -1,0 +1,25 @@
+# Visual Studio
+.vs/
+**/.vs/
+
+# .NET build files
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# Node.js
+node_modules/
+
+# Build outputs
+dist/
+build/git rm -r --cached --ignore-unmatch backend/src/Api/.vs
