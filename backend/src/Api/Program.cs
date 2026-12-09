@@ -1,6 +1,8 @@
 using Api;
-using Api.Endpoints;
+using Application;
 using Dapper;
+using Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using StackExchange.Redis;
 
@@ -14,29 +16,38 @@ var redis = builder.Configuration.GetConnectionString("Redis")
 var origin = builder.Configuration["Cors:Origin"] ?? "http://localhost:5173";
 
 builder.WebHost.UseUrls("http://localhost:8080");
+
+// Infrastructure
 builder.Services.AddSingleton(NpgsqlDataSource.Create(pg));
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redis));
+builder.Services.AddSingleton<IBranchStore, BranchStore>();
+builder.Services.AddSingleton<IProgramStore, ProgramStore>();
+builder.Services.AddSingleton<IProgramCache, RedisProgramCache>();
+builder.Services.AddSingleton<IStudentStore, StudentStore>();
+
+// Application
+builder.Services.AddScoped<BranchService>();
+builder.Services.AddScoped<ProgramService>();
+builder.Services.AddScoped<StudentService>();
+
+// Web
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origin).AllowAnyHeader().AllowAnyMethod()));
-// Make bad JSON reach our error handler, so the client always gets a readable message.
-builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
+    // Bad JSON or a missing body gets the same readable error format as everything else.
+    o.InvalidModelStateResponseFactory = _ =>
+        new BadRequestObjectResult(new { error = "The request is not valid. Check the values you entered." }));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
-// Apply the schema. The advisory lock stops two instances doing it at once.
-await using (var conn = await app.Services.GetRequiredService<NpgsqlDataSource>().OpenConnectionAsync())
-await using (var tx = await conn.BeginTransactionAsync())
-{
-    await conn.ExecuteAsync("SELECT pg_advisory_xact_lock(727001)", transaction: tx);
-    var sql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "schema.sql"));
-    await conn.ExecuteAsync(sql, transaction: tx);
-    await tx.CommitAsync();
-}
+await Schema.ApplyAsync(app.Services.GetRequiredService<NpgsqlDataSource>());
 
 app.UseCors();
 app.UseApiErrors();
 app.UseSwagger();
 app.UseSwaggerUI();
+
 app.MapGet("/health", async (NpgsqlDataSource db, IConnectionMultiplexer cache) =>
 {
     await using var conn = await db.OpenConnectionAsync();
@@ -45,8 +56,6 @@ app.MapGet("/health", async (NpgsqlDataSource db, IConnectionMultiplexer cache) 
     return Results.Ok(new { status = "ok" });
 });
 
-app.MapBranches();
-app.MapPrograms();
-app.MapStudents();
+app.MapControllers();
 
 app.Run();
