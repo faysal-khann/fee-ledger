@@ -24,11 +24,14 @@ builder.Services.AddSingleton<IBranchStore, BranchStore>();
 builder.Services.AddSingleton<IProgramStore, ProgramStore>();
 builder.Services.AddSingleton<IProgramCache, RedisProgramCache>();
 builder.Services.AddSingleton<IStudentStore, StudentStore>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IPaymentStore, PaymentStore>();
 
 // Application
 builder.Services.AddScoped<BranchService>();
 builder.Services.AddScoped<ProgramService>();
 builder.Services.AddScoped<StudentService>();
+builder.Services.AddScoped<PaymentService>();
 
 // Web
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origin).AllowAnyHeader().AllowAnyMethod()));

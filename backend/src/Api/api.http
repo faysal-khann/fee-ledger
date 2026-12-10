@@ -37,3 +37,18 @@ GET {{host}}/students?search=rah
 
 ### Student details
 GET {{host}}/students/1
+
+### Take payment (use a NEW guid each time; same guid again = same receipt)
+POST {{host}}/students/1/payments
+Content-Type: application/json
+
+{ "branchId": 1, "amount": 5000, "idempotencyKey": "11111111-1111-1111-1111-111111111111" }
+
+### Reverse payment
+POST {{host}}/payments/1/reversal
+Content-Type: application/json
+
+{ "reason": "Wrong student" }
+
+### Daily collection (use today's date)
+GET {{host}}/branches/1/collections?date=2026-12-09
