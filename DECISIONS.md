@@ -15,6 +15,7 @@
 - **Backdated payments.** `receivedAt` can be earlier than today. The payment then counts in that earlier day's report, as the brief requires, which means an old report can change when a backdated payment is added. Reversals are different: they always count on the day they were made, so reversing never changes an old day.
 - **"Day"** means Bangladesh time (UTC+6). A fixed +6 offset is used because Bangladesh has no daylight saving. This behaves the same on Windows and Linux servers.
 - **Collection report** shows payments received that day, reversals made that day (for payments of that branch), and the net total ("cash to count"). The original payment stays in its own day.
+- **Branch due report** (bonus): `GET /branches/{branchId}/due-report` covers the students **admitted at** that branch, not payments taken there, and splits the due by program. Due excludes reversed payments, and the report also shows how many students still owe money. It is one SQL query, so it is consistent. It is not cached, because it is money data that must be current. For very large branches I would add a summary table.
 
 ## Concurrency and correctness
 
@@ -38,7 +39,7 @@ Dapper is used instead of a full ORM because the money logic depends on exact SQ
 
 ## UI decisions
 
-- The cashier's branch is chosen in a dropdown at the top and remembered in the browser. Payments, admissions and the collection report use that branch.
+- The cashier's branch is chosen in a dropdown at the top and remembered in the browser. Payments, admissions and the reports use that branch.
 - Every "take payment" request carries a new unique key. The button is also disabled while sending, so a double click can never charge twice. The key changes whenever the form is edited.
 - The reverse button works the same way. If a reversal comes back as "already reversed" (409), the page reloads to show the real state.
 - All times shown are formatted for `Asia/Dhaka`, so the computer's own timezone does not matter. A time typed by the cashier is read as Bangladesh time and sent with `+06:00`. Leaving it empty means "now" on the server.
@@ -47,7 +48,7 @@ Dapper is used instead of a full ORM because the money logic depends on exact SQ
 
 ## Trade-offs
 
-- Taking a payment locks one student row and one branch counter row. Payments in the same branch are therefore serialized for a very short time, which is the price of gap-free receipt numbers.
+- Taking a payment locks one student row and one branch counter row. Payments in the same branch are therefore serialized for a very short time, which is the price of gap-free receipt numbers. The load test in the README shows the resulting speed.
 - There is no login, as the brief says, so anyone can pick any branch.
 
 ## What I would change for production

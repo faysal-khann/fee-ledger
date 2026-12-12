@@ -8,6 +8,7 @@
 - Splitting the backend into four layers.
 - The React screens.
 - The automated tests.
+- The bonus branch due report and the load test script.
 - Fixing setup problems (Docker, package versions, build errors).
 - Drafting these documents.
 
@@ -20,5 +21,6 @@
 ## How I checked the AI's work
 - I ran the app and every API request myself, and clicked through every screen.
 - I read and understood the payment transaction, because the money rules depend on it.
-- I ran the automated tests. To prove they catch real bugs, I removed the row lock (`FOR UPDATE`) from the payment code and confirmed the many-payments test failed.
+- I ran the automated tests (42 passed). To prove they catch real bugs, I removed the row lock (`FOR UPDATE`) from the payment code and confirmed the many-payments test failed.
+- I ran the load test against the real app. It passed all 13 checks, and the numbers in the README are from my own run. (The AI had first tested the script against a stand-in server with deliberate bugs, to confirm it reports failures.)
 - I cloned the repository into a new folder and ran it using only the README.
