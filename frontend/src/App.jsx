@@ -6,6 +6,7 @@ import Admission from './pages/Admission.jsx'
 import Students from './pages/Students.jsx'
 import StudentDetails from './pages/StudentDetails.jsx'
 import Collections from './pages/Collections.jsx'
+import DueReport from './pages/DueReport.jsx'
 
 class Boundary extends React.Component {
   state = { failed: false }
@@ -68,12 +69,14 @@ export default function App() {
   else if (path === '/setup') page = <Setup onBranchesChanged={loadBranches} />
   else if (path === '/admission') page = <Admission branch={branch} />
   else if (path === '/collections') page = <Collections branch={branch} />
+  else if (path === '/due') page = <DueReport branch={branch} />
   else page = <Students />
 
   const nav = [
     ['/students', 'Students'],
     ['/admission', 'Admission'],
     ['/collections', 'Daily collection'],
+    ['/due', 'Due report'],
     ['/setup', 'Setup'],
   ]
 
